@@ -5,11 +5,16 @@ A session table is a DataFrame with one row per EV visit:
     session_id        any identifier
     arrival           first slot the EV is plugged in (int)
     departure         first slot it is gone (int, exclusive)
-    energy_requested  kWh
+    energy_requested  kWh (the mean demand when demand is uncertain)
+    energy_sd         sd of the demand, kWh (from data.demand; 0 = known)
     max_rate          kW the EV/charger pair can take
-    p_safe            kW the charger may not exceed (overcurrent limit; filled from data.p_safe_kw)
+    p_safe            kW above which charging wears the battery (from data.battery)
+    wear_mean         mean wear cost, USD per kWh charged above p_safe (from data.battery)
+    wear_shared       spread of the wear cost shared by all cars (from data.battery)
+    wear_own          spread of the wear cost specific to this car (from data.battery)
 
-Optional: driver_id.
+Optional: driver_id. See data/demand.py for the demand model and data/battery.py for the
+wear-rate model.
 """
 from dataclasses import dataclass
 

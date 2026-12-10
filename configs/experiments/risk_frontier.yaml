@@ -1,12 +1,13 @@
-# Cost vs reliability as the planner hedges more against uncertain demand:
-# the expected-shortfall model, then chance constraints P(demand met) >= 1 - eps.
-extends: ../base.yaml
-experiment: {name: risk_frontier, scenarios: 1, days: 20}
-methods: [day_ahead]
+# Cost against wear-cost risk as the planner grows more averse to uncertain battery wear,
+# on one real ACN day. kappa (1/USD) weights the variance of the wear cost; hindsight knows
+# every wear rate, so it is the same in every variant.
+extends: ../acn.yaml
+experiment: {name: risk_frontier, scenarios: 1, days: 10}
+methods: [day_ahead, hindsight]
 variants:
-  expected:     {model.terms.unmet_energy: {gamma: 1.0, mode: expected}}
-  eps=0.5:      {model.terms.unmet_energy: {gamma: 1.0, mode: quantile, eps: 0.5}}
-  eps=0.2:      {model.terms.unmet_energy: {gamma: 1.0, mode: quantile, eps: 0.2}}
-  eps=0.1:      {model.terms.unmet_energy: {gamma: 1.0, mode: quantile, eps: 0.1}}
-  eps=0.05:     {model.terms.unmet_energy: {gamma: 1.0, mode: quantile, eps: 0.05}}
-  eps=0.01:     {model.terms.unmet_energy: {gamma: 1.0, mode: quantile, eps: 0.01}}
+  kappa=0:  {model.terms.degradation.kappa: 0.0}
+  kappa=5:  {model.terms.degradation.kappa: 5.0}
+  kappa=10: {model.terms.degradation.kappa: 10.0}
+  kappa=20: {model.terms.degradation.kappa: 20.0}
+  kappa=30: {model.terms.degradation.kappa: 30.0}
+  kappa=50: {model.terms.degradation.kappa: 50.0}

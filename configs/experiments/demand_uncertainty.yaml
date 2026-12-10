@@ -1,6 +1,8 @@
-# How much does the size of the demand uncertainty (sd = cv * request) matter?
-extends: ../base.yaml
+# How much does the size of the demand uncertainty (sd = cv * request) matter, on one real
+# ACN day? cv = 0 is the deterministic problem. Each simulated day draws new true demands.
+extends: ../acn.yaml
 experiment: {name: demand_uncertainty, scenarios: 1, days: 10}
+methods: [day_ahead, hindsight]      # add mpc for re-planning (about 10 min per variant)
 variants:
   cv=0:    {data.demand.cv: 0.0}
   cv=0.1:  {data.demand.cv: 0.1}

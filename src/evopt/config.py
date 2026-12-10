@@ -25,7 +25,7 @@ def deep_merge(base: dict, override: dict) -> dict:
 
 
 def with_overrides(cfg: dict, overrides: dict) -> dict:
-    """Return a copy of cfg with dotted-path overrides, e.g. {'data.demand.cv': 0.3}."""
+    """Return a copy of cfg with dotted-path overrides, e.g. {'data.battery.wear_cv': 0.5}."""
     out = copy.deepcopy(cfg)
     for dotted, value in (overrides or {}).items():
         *parents, leaf = dotted.split(".")

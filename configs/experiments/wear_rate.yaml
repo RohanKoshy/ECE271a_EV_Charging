@@ -1,0 +1,20 @@
+# The price of protecting the battery: sweep the mean wear rate on one real ACN day, from
+# no penalty to a rate above the unmet-energy price gamma (5 USD/kWh), where the penalty
+# behaves like the hard cap. The last variant is the hard cap itself, for comparison.
+extends: ../acn.yaml
+experiment: {name: wear_rate, scenarios: 1, days: 5}
+methods: [day_ahead]
+# Risk-neutral (kappa 0) so the sweep shows the mean wear rate alone; the wear sd grows with the
+# mean (wear_cv), so a fixed kappa would also grow the risk penalty along the sweep.
+model: {terms: {degradation: {kappa: 0.0}}}
+variants:
+  w=0:    {data.battery.wear_usd_per_kwh: 0.0}
+  w=0.02: {data.battery.wear_usd_per_kwh: 0.02}
+  w=0.05: {data.battery.wear_usd_per_kwh: 0.05}
+  w=0.1:  {data.battery.wear_usd_per_kwh: 0.1}
+  w=0.2:  {data.battery.wear_usd_per_kwh: 0.2}
+  w=1:    {data.battery.wear_usd_per_kwh: 1.0}
+  w=10:   {data.battery.wear_usd_per_kwh: 10.0}
+  hard cap:
+    model.terms: {energy_cost: {}, unmet_energy: {gamma: 5.0}, equal_sharing: {eps: 1.0e-7}, demand_charge: {},
+                  current_limit: {}}

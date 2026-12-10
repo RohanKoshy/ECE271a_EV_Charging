@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "evopt"
 version = "0.1.0"
-description = "Modular EV fleet charging optimization: uncertain demand, demand charge, overcurrent limit"
+description = "Modular EV fleet charging optimization: uncertain demand, demand charge, battery wear"
 requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]

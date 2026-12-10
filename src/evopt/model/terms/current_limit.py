@@ -1,9 +1,9 @@
-"""Overcurrent limit: no EV is charged above its safe power p_safe.
+"""Hard battery cap: no EV is charged above its safe power p_safe.
 
-A hard constraint, not a penalty. p_safe (kW) is the largest charging power the
-battery tolerates; it is a column of the session table (one fixed value from
-`data.p_safe_kw`, or per-session values from the data source). Slots already
-delivered (MPC `past`) are not constrained again.
+A hard constraint, not a penalty; the `degradation` term is the soft version (it prices
+energy above p_safe instead of forbidding it). Use one or the other. p_safe (kW) is a
+column of the session table (one value from `data.battery.p_safe_kw`, see
+`evopt.data.battery`). Slots already delivered (MPC `past`) are not constrained again.
 """
 from evopt.model.terms.base import Term
 from evopt.registry import TERMS

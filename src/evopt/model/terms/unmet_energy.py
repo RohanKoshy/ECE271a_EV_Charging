@@ -1,30 +1,29 @@
 """Penalty on requested energy that is not delivered, with Gaussian demand.
 
-EV i's demand is R_i ~ Normal(mu_i, sd_i^2) and the plan delivers d_i kWh.
-gamma is the price of one undelivered kWh. A number, or "max_price" for the
-highest expected price of the day (the choice in Calafiore et al.). Note that
-"max_price" lets the optimizer skip charging when another term makes it
-expensive, so the default config uses a larger fixed value.
+EV i's demand is R_i ~ Normal(mu_i, sd_i^2) and the plan delivers d_i kWh. gamma is the price
+of one undelivered kWh: a number, or "max_price" for the highest expected price of the day (the
+choice in Calafiore et al.). "max_price" lets the optimizer skip charging when another term
+makes it expensive, so the default config uses a larger fixed value (5 USD/kWh).
 
 mode "expected" (default) charges gamma * E[(R_i - d_i)+], the expected shortfall:
 
     E[(R - d)+] = sd * (phi(z) + z * Phi(z)),   z = (mu - d) / sd,
 
-which is convex in d. cvxpy has no Gaussian CDF, so the function is replaced by
-the maximum of its tangent lines at z = -3, -2.75, ..., 4 (always a lower bound,
-and within 0.003 * sd of the exact value). Each tangent is one linear
-constraint on e_i.
+which is convex in d. cvxpy has no Gaussian CDF, so the function is replaced by the maximum of
+its tangent lines at z = -3, -2.75, ..., 4 (always a lower bound, and within 0.003 * sd of the
+exact value). Each tangent is one linear constraint on e_i. The plan hedges: at the optimum
+P(R_i > d_i) is about c / gamma, where c is the marginal cost of the last kWh scheduled for EV i
+(energy price, wear, demand charge), so a larger gamma plans closer to the mu + 3 sd cap.
 
-mode "quantile" is a chance constraint P(R_i <= d_i) >= 1 - eps. It is linear:
-plan for d_i >= mu_i + z_(1-eps) * sd_i, and e_i is the slack on that target.
-eps must be at least 0.00135 so the target stays under the 3-sigma cap.
+mode "quantile" is a chance constraint P(R_i <= d_i) >= 1 - eps. It is linear: plan for
+d_i >= mu_i + z_(1-eps) * sd_i, and e_i is the slack on that target. eps must be at least
+0.00135 so the target stays under the 3-sigma cap.
 
 With sd = 0 both modes reduce to the deterministic constraint e_i >= mu_i - d_i.
 """
+import cvxpy as cp
 import numpy as np
 from scipy.stats import norm
-
-import cvxpy as cp
 
 from evopt.data.demand import demand_sd
 from evopt.model.terms.base import Term
@@ -36,10 +35,9 @@ Z_GRID = np.arange(-3.0, 4.01, 0.25)
 def expected_shortfall(d, mu, sd):
     """E[(R - d)+] for R ~ Normal(mu, sd^2); the exact function the tangents approximate."""
     d, mu, sd = np.broadcast_arrays(np.asarray(d, float), np.asarray(mu, float), np.asarray(sd, float))
-    out = np.maximum(mu - d, 0.0)
+    out = np.array(np.maximum(mu - d, 0.0))           # sd = 0: the shortfall is certain; array even for scalars
     pos = sd > 0
     z = (mu[pos] - d[pos]) / sd[pos]
-    out = np.array(out)
     out[pos] = sd[pos] * (norm.pdf(z) + z * norm.cdf(z))
     return out
 

@@ -10,7 +10,8 @@ that each EV's demand R[i] ~ Normal(mu[i], sd[i]^2) is a Gaussian random variabl
                 fleet power in each slot <= site capacity
 
 The link between e[i] and the delivered energy (E[(R - delivered)+] <= e[i], or a
-chance constraint) is added by the unmet_energy term. Prices are treated as known.
+chance constraint) is added by the unmet_energy term. The battery's safe power and
+uncertain wear rate enter through the degradation term. Prices are treated as known.
 
 Everything in the objective comes from the terms in model/terms/.
 """

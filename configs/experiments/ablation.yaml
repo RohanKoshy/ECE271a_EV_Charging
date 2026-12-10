@@ -1,14 +1,17 @@
-# Which term changes what: the same days solved with different sets of terms.
-extends: ../base.yaml
-experiment: {name: ablation, scenarios: 1, days: 3}
+# Which term changes what, on one real ACN day (2018-07-19). The day-ahead plan is solved
+# once per variant; each simulated day draws new true demands and wear rates to score it.
+extends: ../acn.yaml
+experiment: {name: ablation, scenarios: 1, days: 5}
 methods: [day_ahead]
 variants:
   base:
-    model.terms: {energy_cost: {}, unmet_energy: {gamma: 1.0}, equal_sharing: {eps: 1.0e-7}}
+    model.terms: {energy_cost: {}, unmet_energy: {gamma: 5.0}, equal_sharing: {eps: 1.0e-7}}
   + demand charge:
-    model.terms: {energy_cost: {}, unmet_energy: {gamma: 1.0}, equal_sharing: {eps: 1.0e-7}, demand_charge: {}}
-  + current limit:
-    model.terms: {energy_cost: {}, unmet_energy: {gamma: 1.0}, equal_sharing: {eps: 1.0e-7}, current_limit: {}}
-  + chance constraint (95%):
-    model.terms: {energy_cost: {}, unmet_energy: {gamma: 1.0, mode: quantile, eps: 0.05}, equal_sharing: {eps: 1.0e-7}}
-  all: {}
+    model.terms: {energy_cost: {}, unmet_energy: {gamma: 5.0}, equal_sharing: {eps: 1.0e-7}, demand_charge: {}}
+  + hard battery cap:
+    model.terms: {energy_cost: {}, unmet_energy: {gamma: 5.0}, equal_sharing: {eps: 1.0e-7}, demand_charge: {},
+                  current_limit: {}}
+  + wear penalty (risk-neutral):
+    model.terms: {energy_cost: {}, unmet_energy: {gamma: 5.0}, equal_sharing: {eps: 1.0e-7}, demand_charge: {},
+                  degradation: {kappa: 0.0}}
+  + wear penalty (risk-averse): {}   # the base.yaml terms

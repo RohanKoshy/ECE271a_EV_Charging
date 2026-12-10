@@ -31,15 +31,17 @@ def main():
     summary.to_csv(out / "summary.csv", index=False)
     example["sessions"].to_csv(out / "example_sessions.csv", index=False)
     np.savez_compressed(out / "example_day.npz", realized_prices=example["realized_prices"],
-                        realized_demand=example["realized_demand"], **example["schedules"])
+                        realized_demand=example["realized_demand"], realized_wear=example["realized_wear"],
+                        **example["schedules"])
 
     figures = {
+        "plugged_in": viz.plugged_in(example),
         "fleet_load": viz.fleet_load(example),
         "schedule_heatmap": viz.schedule_heatmap(example),
         "power_distribution": viz.power_distribution(example),
         "cost_breakdown": viz.cost_breakdown(metrics),
         "cost_distribution": viz.cost_distribution(metrics),
-        "risk_frontier": viz.risk_frontier(metrics),
+        "risk_frontier": viz.risk_frontier(metrics, skip=cfg.get("baselines") or []),
     }
     if "mpc" in example["schedules"]:
         figures["plan_vs_replan"] = viz.plan_vs_replan(example)

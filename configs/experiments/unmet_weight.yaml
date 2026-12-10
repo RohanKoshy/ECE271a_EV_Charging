@@ -1,0 +1,13 @@
+# How heavily to penalize unmet energy: sweep gamma (USD per expected unmet kWh) on one real
+# ACN day. A larger gamma makes the day-ahead plan hedge more against uncertain demand
+# (it schedules closer to mu + 3 sd), at the cost of more energy, peak and battery wear.
+extends: ../acn.yaml
+experiment: {name: unmet_weight, scenarios: 1, days: 10}
+methods: [day_ahead, hindsight]
+variants:
+  gamma=0.5: {model.terms.unmet_energy.gamma: 0.5}
+  gamma=1:   {model.terms.unmet_energy.gamma: 1.0}
+  gamma=2:   {model.terms.unmet_energy.gamma: 2.0}
+  gamma=5:   {model.terms.unmet_energy.gamma: 5.0}
+  gamma=10:  {model.terms.unmet_energy.gamma: 10.0}
+  gamma=20:  {model.terms.unmet_energy.gamma: 20.0}

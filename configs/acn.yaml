@@ -1,0 +1,25 @@
+# Real sessions from ACN-Data (Caltech garage, 2018). Experiments on ACN data extend this
+# file and choose dates; change an ACN assumption here and every one of them picks it up.
+extends: base.yaml
+data:
+  source: acn
+  acn:
+    path: data/acn/acndata_sessions.json
+    date: "2018-07-19"
+    # Assumed: most Caltech EVSEs are 32 A at 208 V.
+    ev_max_kw: 6.6
+    # Only 35 of the 6142 sessions in this download have a driver request (userInputs), none
+    # on the days used here. false keeps every session and uses kWhDelivered as the energy request.
+    claimed_only: false
+  battery:
+    # Assumed. Below ev_max_kw, so charging at the full rate wears the battery.
+    p_safe_kw: 5.0
+site:
+  # Assumed: relaxed from transformer t1 in the ACN paper (150 kVA). The optimized plans peak
+  # well below either value on the ACN days used here.
+  capacity_kw: 200.0
+model:
+  terms:
+    # Assumed. Where the risk term starts to move the plan on these days (about 25-40 kWh above
+    # p_safe per day): below about 10 it changes nothing, above about 30 it adds little.
+    degradation: {kappa: 20.0}
