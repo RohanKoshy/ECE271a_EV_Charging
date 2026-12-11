@@ -1,0 +1,15 @@
+# ONLINE: our objective vs the ACN paper's objective (ASA-QC: U_QC = u_QC + 1e-12 u_ES), both run
+# through the same online setup (sim/online.py + sim/online_mpc.py, settings copied from
+# acn_days_online.yaml) on the same days, sessions and demand draws. Only model.terms differs.
+# Out of scope: three-phase limits, pilot quantization, non-ideal batteries.
+extends: ../acn.yaml          # same ACN settings and days as acn_days_online.yaml
+experiment: {name: acn_online, scenarios: 1, days: 3}
+model:
+  online: {reveal_sigmas: 2.0, on_arrival: true, on_departure: true, resolve_every_min: 5, max_horizon_hours: null}
+methods: [online]
+baselines: []
+variants:
+  "2018-07-19/ours": {data.acn.date: "2018-07-19"}
+  "2018-07-19/acn":  {data.acn.date: "2018-07-19", model.terms: {quick_charge: {}, equal_sharing: {eps: 1.0e-12}}}
+  "2018-07-24/ours": {data.acn.date: "2018-07-24"}
+  "2018-07-24/acn":  {data.acn.date: "2018-07-24", model.terms: {quick_charge: {}, equal_sharing: {eps: 1.0e-12}}}

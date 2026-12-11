@@ -1,0 +1,12 @@
+# Small synthetic check of the ACN objective in both setups (no ACN data needed).
+extends: ../base.yaml
+experiment: {name: acn_smoke, scenarios: 1, days: 2}
+data: {synthetic: {n_sessions: 20, ev_max_kw: 6.6}}
+site: {slot_minutes: 15, capacity_kw: 40}
+methods: [hindsight, online]
+baselines: []
+model:
+  online: {reveal_sigmas: 2.0, on_arrival: true, on_departure: true, resolve_every_min: 5, max_horizon_hours: null}
+variants:
+  ours: {}
+  acn: {model.terms: {quick_charge: {}, equal_sharing: {eps: 1.0e-12}}}
