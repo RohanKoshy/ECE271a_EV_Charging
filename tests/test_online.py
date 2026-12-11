@@ -5,7 +5,7 @@ from evopt.data.battery import sample_wear
 from evopt.data.demand import demand_cap, sample_demand
 from evopt.data.schema import availability
 from evopt.metrics import evaluate
-from evopt.sim.online import run_online
+from evopt.sim.online_mpc import run_online
 
 
 def _run(case, **kw):

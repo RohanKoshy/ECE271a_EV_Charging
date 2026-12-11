@@ -20,7 +20,7 @@ from evopt.model import make_terms
 from evopt.model.terms.degradation import Degradation
 from evopt.registry import BASELINES
 from evopt.sim.mpc import run_mpc
-from evopt.sim.online import run_online
+from evopt.sim.online_mpc import run_online
 from evopt.sim.plan import day_ahead, hindsight
 
 

@@ -1,4 +1,4 @@
-# acn_days plus the ACN-style online scheduler (sim/online.py). Same days, same settings.
+# acn_days plus the ACN-style online scheduler (sim/online.py, run by sim/online_mpc.py). Same days, same settings.
 extends: acn_days.yaml
 experiment: {name: acn_days_online}
 methods: [day_ahead, mpc, online, hindsight]
