@@ -20,6 +20,7 @@ from evopt.model import make_terms
 from evopt.model.terms.degradation import Degradation
 from evopt.registry import BASELINES
 from evopt.sim.mpc import run_mpc
+from evopt.sim.online import run_online
 from evopt.sim.plan import day_ahead, hindsight
 
 
@@ -53,6 +54,7 @@ def run_variant(cfg: dict, log=print):
     segments = next((t.segments for t in terms if isinstance(t, Degradation)), ())
     methods = cfg.get("methods", ["day_ahead"])
     mpc_cfg = cfg["model"].get("mpc", {})
+    online_cfg = cfg["model"].get("online", {})
 
     rows, example = [], None
     for scenario in range(exp.get("scenarios", 1)):
@@ -73,6 +75,10 @@ def run_variant(cfg: dict, log=print):
             if "mpc" in methods:
                 schedules["mpc"] = run_mpc(sessions, site, price_model, realized, terms, initial_plan=plan,
                                            realized_demand=demand, realized_wear=wear, **mpc_cfg)
+            if "online" in methods:
+                # ACN-style: re-solves on arrivals/departures over the cars plugged in now only.
+                schedules["online"] = run_online(sessions, site, price_model, realized, terms,
+                                                 realized_demand=demand, realized_wear=wear, **online_cfg)
             realized_slots = price_model.to_slots(realized)
             if "hindsight" in methods:
                 schedules["hindsight"] = hindsight(sessions, site, realized_slots, terms,

@@ -10,7 +10,8 @@ plt.style.use(Path(__file__).with_name("evopt.mplstyle"))
 # A method keeps its colour in every figure. New methods take the next spare colour.
 METHOD_COLORS = {"mpc": "#2a78d6", "day_ahead": "#eb6834", "hindsight": "#1baf7a", "fifs": "#eda100"}
 SPARE_COLORS = ["#e87ba4", "#008300", "#6250d6", "#e34948"]
-METHOD_LABELS = {"mpc": "MPC", "day_ahead": "Day-ahead plan", "hindsight": "Hindsight optimum", "fifs": "FIFS"}
+METHOD_LABELS = {"mpc": "MPC", "day_ahead": "Day-ahead plan", "hindsight": "Hindsight optimum", "fifs": "FIFS",
+                 "online": "Online (event-triggered)"}
 INK, MUTED = "#1a1a19", "#73726c"
 POWER_CMAP = LinearSegmentedColormap.from_list("power", ["#ffffff", "#cde2fb", "#5598e7", "#0d366b"])
 

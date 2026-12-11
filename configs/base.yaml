@@ -43,8 +43,12 @@ model:
     equal_sharing: {eps: 1.0e-7}
   mpc:
     replan_every_min: 60
+  online:                        # ACN-style online scheduler (method "online", sim/online.py)
+    reveal_sigmas: 2.0           # a car's true demand is revealed once delivered >= mu - k * sd
+    resolve_every_min: 5         # re-solve on this clock as well as on arrivals/departures (ACN); null = events only
+    max_horizon_hours: 12        # each re-solve looks at most this far ahead (ACN)
 
-methods: [day_ahead, mpc, hindsight]
+methods: [day_ahead, mpc, hindsight]   # add online for the ACN-style online scheduler
 baselines: [fifs]
 
 experiment:
