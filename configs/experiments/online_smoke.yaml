@@ -4,6 +4,8 @@ experiment: {name: online_smoke, scenarios: 1, days: 2}
 data: {synthetic: {n_sessions: 20}}
 site: {slot_minutes: 15, capacity_kw: 200}
 methods: [day_ahead, mpc, online, hindsight]
+model:
+  online: {reveal_sigmas: 2.0, resolve_every_min: 5, max_horizon_hours: 12}
 variants:
   events_and_clock: {}
   events_only: {model.online.resolve_every_min: null}

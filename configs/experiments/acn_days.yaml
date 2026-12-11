@@ -1,7 +1,6 @@
 # Real sessions from ACN-Data, one variant per day. ACN settings live in configs/acn.yaml.
 extends: ../acn.yaml
 experiment: {name: acn_days, scenarios: 1, days: 3}
-methods: [day_ahead, mpc, online, hindsight]
 variants:
   "2018-07-19": {data.acn.date: "2018-07-19"}
   "2018-07-24": {data.acn.date: "2018-07-24"}
