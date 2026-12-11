@@ -4,16 +4,18 @@ This file holds only the information model of an ACN-style online scheduler (Lee
 "Adaptive Charging Networks", arXiv 2012.02636, Algorithm 1). The receding-horizon loop that
 steps through the day, solves, and applies the plan is in sim/online_mpc.py.
 
-Update rule (when to recalculate), `resolve_times`:
-    every arrival and every departure. With `resolve_every_min` set (ACN: every 5 minutes),
-    also on that clock even when nothing happens.
+Update rule (when to recalculate), `resolve_times`: three independent triggers, any combination.
+    on_arrival         a car plugs in (default on)
+    on_departure       a car leaves (default on)
+    resolve_every_min  on a clock, even when nothing happens (default 5, as in ACN; None = off)
 
 Setup (what a recalculation at slot t sees), `snapshot`:
     * Only the active cars: arrival <= t < departure and not full yet. Cars that have not
       arrived are unknown; cars that left are gone. A car's departure (ACN-Data's
       disconnectTime) is known exactly from the moment it plugs in, as in ACN-Sim.
-    * A window from t to the latest active departure, capped at `max_horizon_hours`
-      (12 h, as in ACN) and at the end of the day.
+    * A window from t to the latest departure among the active cars, i.e. the rest of the
+      day as far as the current cars need it (the default). `max_horizon_hours` optionally
+      caps it (ACN uses 12 h).
     * Remaining demand: energy already delivered is subtracted. A car whose demand is not
       revealed is planned with R_i - delivered_i ~ Normal(mu_i - delivered_i, sd_i^2); a
       revealed car has the certain remaining demand R_i - delivered_i (sd = 0).
@@ -44,10 +46,16 @@ from evopt.data.schema import Site
 from evopt.model.terms.demand_charge import DemandCharge
 
 
-def resolve_times(sessions, site, resolve_every_min=5) -> np.ndarray:
-    """Sorted slots at which to recalculate: arrivals, departures, and the optional clock."""
+def resolve_times(sessions, site, on_arrival=True, on_departure=True, resolve_every_min=5) -> np.ndarray:
+    """Sorted slots at which to recalculate, from the triggers that are switched on."""
+    if not (on_arrival or on_departure or resolve_every_min):
+        raise ValueError("switch on at least one trigger: on_arrival, on_departure or resolve_every_min")
     T = site.n_slots
-    times = set(sessions["arrival"].tolist()) | set(sessions["departure"].tolist())
+    times = set()
+    if on_arrival:
+        times |= set(sessions["arrival"].tolist())
+    if on_departure:
+        times |= set(sessions["departure"].tolist())
     if resolve_every_min:
         times |= set(range(0, T, max(1, round(resolve_every_min / site.slot_minutes))))
     return np.array(sorted(t for t in times if 0 <= t < T), dtype=int)
@@ -73,10 +81,13 @@ def active_cars(sessions, t, delivered, true_demand) -> np.ndarray:
     return (arrival <= t) & (t < departure) & (delivered < true_demand - 1e-9)
 
 
-def window_end(sessions, active, t, site, max_horizon_hours=12) -> int:
-    """Last slot (exclusive) the recalculation at t looks at."""
-    horizon = max(1, round(max_horizon_hours / site.dt))
-    return min(int(sessions["departure"].to_numpy()[active].max()), t + horizon, site.n_slots)
+def window_end(sessions, active, t, site, max_horizon_hours=None) -> int:
+    """Last slot (exclusive) the recalculation at t looks at: the latest active departure,
+    optionally capped at max_horizon_hours."""
+    end = min(int(sessions["departure"].to_numpy()[active].max()), site.n_slots)
+    if max_horizon_hours:
+        end = min(end, t + max(1, round(max_horizon_hours / site.dt)))
+    return end
 
 
 def snapshot(sessions, site, price_model, realized_per_period, terms, t, end, active, revealed,

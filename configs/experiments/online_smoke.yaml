@@ -1,11 +1,15 @@
-# The online (ACN-style) scheduler next to the offline methods, on small synthetic days.
+# The online scheduler next to the offline methods, on small synthetic days, with several
+# trigger and horizon settings.
 extends: ../base.yaml
 experiment: {name: online_smoke, scenarios: 1, days: 2}
 data: {synthetic: {n_sessions: 20}}
 site: {slot_minutes: 15, capacity_kw: 200}
 methods: [day_ahead, mpc, online, hindsight]
 model:
-  online: {reveal_sigmas: 2.0, resolve_every_min: 5, max_horizon_hours: 12}
+  online: {reveal_sigmas: 2.0, on_arrival: true, on_departure: true, resolve_every_min: 5, max_horizon_hours: null}
 variants:
-  events_and_clock: {}
+  all_triggers: {}
   events_only: {model.online.resolve_every_min: null}
+  arrivals_only: {model.online.on_departure: false, model.online.resolve_every_min: null}
+  clock_only_hourly: {model.online.on_arrival: false, model.online.on_departure: false, model.online.resolve_every_min: 60}
+  all_triggers_12h_cap: {model.online.max_horizon_hours: 12}

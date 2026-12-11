@@ -1,9 +1,11 @@
-# acn_days plus the ACN-style online scheduler (sim/online.py, run by sim/online_mpc.py). Same days, same settings.
+# acn_days plus the ACN-style online scheduler (setup: sim/online.py, loop: sim/online_mpc.py).
 extends: acn_days.yaml
 experiment: {name: acn_days_online}
 methods: [day_ahead, mpc, online, hindsight]
 model:
-  online:                        # defaults of run_online; change them here
+  online:                        # the defaults of run_online; change them here
     reveal_sigmas: 2.0           # a car's true demand is revealed once delivered >= mu - k * sd
-    resolve_every_min: 5         # re-solve on this clock as well as on arrivals/departures (ACN); null = events only
-    max_horizon_hours: 12        # each re-solve looks at most this far ahead (ACN)
+    on_arrival: true             # recalculate when a car plugs in
+    on_departure: true           # recalculate when a car leaves
+    resolve_every_min: 5         # also recalculate on this clock (ACN); null = off
+    max_horizon_hours: null      # null = plan to the latest departure of the cars plugged in; ACN uses 12

@@ -59,3 +59,25 @@ def test_reveal_rule(case):
     prices = model.to_slots(test[0])
     unmet = lambda p: evaluate(p, sessions, site, prices, realized_demand=demand)["unmet_kwh"]
     assert unmet(early) <= unmet(late) + 1e-3
+
+
+def test_triggers_are_independent(case):
+    from evopt.sim.online import resolve_times
+    import pytest
+    sessions, site = case[0], case[1]
+    arr, dep = set(sessions["arrival"]), set(sessions["departure"]) - {site.n_slots}
+    assert set(resolve_times(sessions, site, True, False, None)) == arr
+    assert set(resolve_times(sessions, site, False, True, None)) == dep
+    clock = set(resolve_times(sessions, site, False, False, 120))
+    assert clock == set(range(0, site.n_slots, 120 // site.slot_minutes))
+    with pytest.raises(ValueError):
+        resolve_times(sessions, site, False, False, None)
+
+
+def test_default_window_is_rest_of_day(case):
+    from evopt.sim.online import window_end
+    sessions, site = case[0], case[1]
+    active = np.ones(len(sessions), bool)
+    last = int(sessions["departure"].max())
+    assert window_end(sessions, active, 0, site) == last
+    assert window_end(sessions, active, 0, site, max_horizon_hours=2) == min(last, round(2 / site.dt))
