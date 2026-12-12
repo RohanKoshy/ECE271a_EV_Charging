@@ -1,0 +1,21 @@
+# Settings for scripts/{offline,online}_{day,month}.py (shared code: scripts/compare_common.py): ours vs
+# the ACN paper's objective, offline and online. Same ACN settings as acn_offline.yaml / acn_online.yaml.
+extends: ../acn.yaml
+experiment: {name: acn_compare, seed: 0}
+data:
+  acn:
+    path: data/acndata_sessions.json      # where the download sits in this clone
+site:
+  # Below the busiest days' uncapped FIFS peak (164 kW on 2018-06-05), so the limit binds and ACN
+  # no longer behaves like FIFS. acn.yaml keeps 200 kW for the other experiments.
+  capacity_kw: 30.0
+model:
+  # No 5-minute timer: online setups re-solve on events only (the script sets the events per setup).
+  online: {reveal_sigmas: 2.0, on_arrival: true, on_departure: true, resolve_every_min: null, max_horizon_hours: null}
+  # The ACN paper's objective (ASA-QC: U_QC = u_QC + 1e-12 u_ES), used for the "ACN" setups.
+  acn_terms: {quick_charge: {}, equal_sharing: {eps: 1.0e-12}}
+compare:
+  # Day plots (offline_day.py, online_day.py): the busiest weekday of July 2018, 89 sessions.
+  # Other candidates: 2018-07-17 (light, 68 sessions), 2018-07-11 (typical, 78). Or pass --date.
+  day: "2018-07-19"
+  month: "2018-07"

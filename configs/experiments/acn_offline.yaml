@@ -1,0 +1,13 @@
+# OFFLINE: our objective vs the ACN paper's objective (Lee et al. 2020, ASA-QC:
+# U_QC = u_QC + 1e-12 u_ES), both solved by the same offline setup (hindsight) on the same days,
+# sessions and demand draws. Only model.terms differs between "ours" and "acn" variants.
+# Out of scope: three-phase limits, pilot quantization, non-ideal batteries.
+extends: ../acn.yaml          # same ACN settings and days as acn_days.yaml
+experiment: {name: acn_offline, scenarios: 1, days: 3}
+methods: [hindsight]
+baselines: []
+variants:
+  "2018-07-19/ours": {data.acn.date: "2018-07-19"}
+  "2018-07-19/acn":  {data.acn.date: "2018-07-19", model.terms: {quick_charge: {}, equal_sharing: {eps: 1.0e-12}}}
+  "2018-07-24/ours": {data.acn.date: "2018-07-24"}
+  "2018-07-24/acn":  {data.acn.date: "2018-07-24", model.terms: {quick_charge: {}, equal_sharing: {eps: 1.0e-12}}}
